@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en" data-theme="purple">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Colloquium</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#130d22;--panel:#1c1432;--panel2:#271b46;--text:#efe9ff;--muted:#9d90c4;--accent:#a67cff;--accent-text:#140a26;--line:#33275a}
+[data-theme=mono]{--bg:#dcdcdc;--panel:#f0f0f0;--panel2:#e4e4e4;--text:#111;--muted:#6b6b6b;--accent:#111;--accent-text:#fff;--line:#c4c4c4}
+[data-theme=light]{--bg:#eef2fa;--panel:#fff;--panel2:#f1f4fb;--text:#1b2030;--muted:#6a7389;--accent:#3b6cff;--accent-text:#fff;--line:#dde3f0}
+[data-theme=jet]{--bg:#000;--panel:#0a0a0a;--panel2:#161616;--text:#f2f2f2;--muted:#8a8a8a;--accent:#e8e8e8;--accent-text:#000;--line:#222}
+[data-theme=custom]{--panel:color-mix(in srgb,var(--bg),var(--text) 6%);--panel2:color-mix(in srgb,var(--bg),var(--text) 12%);--line:color-mix(in srgb,var(--bg),var(--text) 18%);--muted:color-mix(in srgb,var(--text),var(--bg) 40%)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 Roboto,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+.muted,small{color:var(--muted)}
+input,textarea{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;width:100%}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.pri{background:var(--accent);color:var(--accent-text);border-radius:12px;padding:10px 18px;font-weight:600}
+.ghost{background:var(--panel2);border-radius:10px;padding:7px 12px;font-size:13px}
+.ghost:hover{background:var(--line)}
+.danger{color:#ff6b7a}
+.seg{display:flex;background:var(--panel2);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:7px;border-radius:9px;color:var(--muted);font-weight:500}
+.seg .on{background:var(--accent);color:var(--accent-text)}
+.av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff;background:hsl(var(--h) 45% 42%)}
+dialog{overflow:auto}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.tg input{appearance:none;width:42px;height:24px;border-radius:12px;background:var(--line);border:0;padding:0;position:relative;cursor:pointer;flex:none}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--text);transition:left .15s}
+.tg input:checked{background:var(--accent)}.tg input:checked::after{left:21px;background:var(--accent-text)}.tg input:disabled{opacity:.35;cursor:not-allowed}
+.tree{width:100%;height:auto;display:block}
+.tree path{fill:none;stroke-linecap:round}
+.e1{stroke:var(--accent);stroke-width:4}.e2{stroke:var(--muted);stroke-width:2.5}.e3{stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 8;opacity:.7}.dot{stroke-dasharray:2 7}
+.tree circle{fill:var(--panel2);stroke:var(--accent);stroke-width:3}
+.tree .leaf circle{stroke:var(--muted);stroke-dasharray:4 3}
+.tree .root circle{fill:var(--accent)}
+.tree text{fill:var(--text);font-size:20px;text-anchor:middle;paint-order:stroke;stroke:var(--panel);stroke-width:5px}
+.tree .root text{fill:var(--accent-text);stroke:none;font-weight:700}
+.nd{cursor:pointer}.nd:hover circle{fill:var(--line)}
+/* auth */
+#auth{min-height:100%;display:grid;place-items:center;padding:20px}
+.card{width:min(400px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:32px;display:grid;gap:14px}
+.card h1{font-size:34px;letter-spacing:-.02em}
+.card label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.card .chk{display:flex;gap:8px;align-items:center}.chk input{width:auto}
+#err{color:#ff6b7a;font-size:13px;min-height:1em}
+#saved{display:grid;gap:8px}
+.chip{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:14px;padding:8px 10px;text-align:left;width:100%}
+.chip .tx{flex:1}.chip .x{color:var(--muted);padding:4px 8px}
+/* app */
+#app{height:100%;display:grid;grid-template-columns:380px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:14px;gap:12px}
+.me{display:flex;align-items:center;gap:10px}.me b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list{flex:1;overflow:auto;display:grid;align-content:start;gap:2px;margin:0 -6px;padding:0 6px}
+.it{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;text-align:left;width:100%;cursor:pointer}
+.it:hover{background:var(--panel2)}.it.on{background:var(--panel2);box-shadow:inset 3px 0 var(--accent)}
+.it .tx{flex:1;min-width:0;display:grid}.it small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it i{font-style:normal;font-size:11px;background:var(--line);border-radius:6px;padding:1px 6px;margin-left:4px;color:var(--muted)}
+.sec{font-size:13px;color:var(--muted);padding:12px 10px 4px}
+.hint{color:var(--muted);text-align:center;padding:28px 12px}
+#pane{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+#empty{margin:auto;text-align:center;color:var(--muted);max-width:320px;padding:20px}
+#empty h2{color:var(--text);font-size:24px;margin-bottom:6px}
+#chat{display:flex;flex-direction:column;height:100%;min-height:0}
+#chat>header{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+#chat>header .tx{flex:1;display:grid;min-width:0}
+#back{display:none}
+#msgs{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:6px}
+.m{display:flex;flex-direction:column;align-items:flex-start;max-width:min(560px,82%)}.m.me{align-self:flex-end;align-items:flex-end}
+.who{font-size:12px;color:var(--muted);margin:6px 10px 2px}
+.b{background:var(--panel2);padding:8px 14px;border-radius:18px 18px 18px 6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.me .b{background:var(--accent);color:var(--accent-text);border-radius:18px 18px 6px 18px}
+.b time{font-size:11px;opacity:.6;margin-left:10px;white-space:nowrap}
+.comp{display:flex;gap:10px;padding:14px 18px;background:var(--panel);border-top:1px solid var(--line);align-items:flex-end}
+.comp textarea{resize:none;max-height:120px;border-radius:16px}
+/* dialogs */
+dialog{margin:auto;border:1px solid var(--line);border-radius:24px;background:var(--panel);color:var(--text);padding:26px;width:min(420px,calc(100% - 24px));max-height:90vh}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:22px;margin-bottom:14px}
+.col{display:grid;gap:12px}.row{display:flex;gap:8px}.sp{flex:1}
+.qr{background:#fff;border-radius:16px;padding:10px;width:200px;margin:0 auto}.qr svg{display:block;width:100%}
+.pick{max-height:200px;overflow:auto;display:grid;gap:2px}
+.pick label{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer}.pick label:hover{background:var(--panel2)}.pick input{width:auto}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.sw button{display:grid;gap:6px;justify-items:center;font-size:11px;color:var(--muted)}
+.sw span{width:100%;aspect-ratio:1;border-radius:14px;border:2px solid var(--line)}
+.sw .on span{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pk{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--muted)}.pk input{width:44px;height:36px;padding:2px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--accent);color:var(--accent-text);padding:10px 18px;border-radius:12px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+@media(max-width:760px){
+ #app{grid-template-columns:1fr}#pane{display:none}
+ #app.open aside{display:none}#app.open #pane{display:flex}
+ #back{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<main id="auth" hidden>
+ <form id="af" class="card">
+  <div><h1>Colloquium</h1><p class="muted">Private chats and group rooms.</p></div>
+  <div id="saved"></div>
+  <div class="seg"><button type="button" data-m="in" class="on">Sign in</button><button type="button" data-m="up">Create account</button></div>
+  <label id="lN" hidden>Username<input id="fn" autocomplete="username" maxlength="20"></label>
+  <label><span id="lC">Username, email or phone</span><input id="fc" autocomplete="username"></label>
+  <label>Password<input id="fp" type="password" autocomplete="current-password"></label>
+  <label class="chk"><input id="fr" type="checkbox" checked> Keep me signed in on this device</label>
+  <p id="err" role="alert"></p>
+  <button class="pri" id="go">Sign in</button>
+ </form>
+</main>
+
+<div id="app" hidden>
+ <aside>
+  <div class="me"><span id="meav"></span><b id="mename"></b><button class="ghost" id="bLink">Add friends</button><button class="ghost" id="bSet">Settings</button></div>
+  <input id="q" type="search" placeholder="Search usernames and chats" aria-label="Search">
+  <nav class="seg"><button data-t="chats" class="on">Chats</button><button data-t="people">Connections</button></nav>
+  <div id="reqs"></div>
+  <div id="list"></div>
+  <button class="pri" id="bGrp">New group chat</button>
+ </aside>
+ <section id="pane">
+  <div id="empty"><h2>Pick a conversation</h2><p>Choose a chat on the left, or add a friend with your link or QR code to start one.</p></div>
+  <div id="chat" hidden>
+   <header><button class="ghost" id="back">Back</button><span id="hav"></span><div class="tx"><b id="hn"></b><small id="hs"></small></div><button class="ghost danger" id="bDel"></button></header>
+   <div id="msgs" aria-live="polite"></div>
+   <div class="comp"><textarea id="msg" rows="1" placeholder="Write a message" aria-label="Message"></textarea><button class="pri" id="bSend">Send</button></div>
+  </div>
+ </section>
+</div>
+
+<dialog id="dLink"><div class="col">
+ <h2>Add friends</h2>
+ <div class="qr" id="qr"></div>
+ <p class="muted" style="text-align:center">Others scan this code or open your link to send you a friend request.</p>
+ <div class="row"><input id="lk" readonly aria-label="Your friend link"><button class="pri" id="cp">Copy</button></div>
+ <p class="muted">Friend code: <b id="code" style="color:var(--text)"></b></p>
+ <div class="row"><input id="ad" placeholder="Friend link, code, username, email or phone"><button class="pri" id="adGo">Send request</button></div>
+ <button class="ghost" data-close>Close</button>
+</div></dialog>
+
+<dialog id="dGrp"><div class="col">
+ <h2>New group chat</h2>
+ <input id="gn" placeholder="Group name" maxlength="40">
+ <input id="gpw" type="password" placeholder="Group password (min. 4 characters)" autocomplete="new-password">
+ <div class="pick" id="gp"></div>
+ <p id="gerr" class="muted"></p>
+ <div class="row"><button class="ghost sp" data-close>Cancel</button><button class="pri sp" id="gGo">Create group</button></div>
+</div></dialog>
+
+<dialog id="dSet"><div class="col">
+ <h2>Settings</h2>
+ <b>Theme</b>
+ <div class="sw" id="sw"></div>
+ <div class="pk" id="pk" hidden><label>Background <input type="color" id="cb"></label><label>Accent <input type="color" id="ca"></label></div>
+ <b>Notifications</b>
+ <label class="tg"><span>Web notifications</span><input type="checkbox" id="sN"></label>
+ <label class="tg"><span>Show message previews</span><input type="checkbox" id="sP"></label>
+ <b>Let people find me by</b>
+ <label class="tg"><span>Username</span><input type="checkbox" id="dU"></label>
+ <label class="tg"><span>Email address</span><input type="checkbox" id="dE"></label>
+ <label class="tg"><span>Phone number</span><input type="checkbox" id="dP"></label>
+ <div class="row"><button class="ghost sp danger" id="out">Log out</button><button class="pri sp" data-close>Done</button></div>
+</div></dialog>
+
+<dialog id="dPw"><div class="col"><h2 id="pwT"></h2><p class="muted" id="pwH"></p><input id="pwI" type="password" placeholder="Group password" autocomplete="off"><p id="pwE" class="muted"></p><div class="row"><button class="ghost sp" data-close>Cancel</button><button class="pri sp" id="pwGo">Unlock</button></div></div></dialog>
+
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let db=LS.get('tt_db',{users:{},chats:{}}),me=null,cur=null,tab='chats',mode='in';
+const save=()=>LS.set('tt_db',db),rid=()=>Math.random().toString(36).slice(2,10);
+const U=id=>db.users[id]||{id,name:'Deleted user',friends:[]},ME=()=>db.users[me];
+const tm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const av=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`<span class="av" style="--h:${h}">${esc(n[0]||'?').toUpperCase()}</span>`};
+const dm=(a,b)=>{const id='dm_'+[a,b].sort().join('_');return db.chats[id]||(db.chats[id]={id,type:'dm',members:[a,b],msgs:[]})};
+const other=c=>c.members.find(x=>x!=me);
+const cname=c=>c.type=='group'?c.name:c.type=='local'?'Echo':U(other(c)).name;
+const last=c=>c.msgs[c.msgs.length-1];
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),2600)};
+async function hash(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tt:'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{let h=5381;for(const c of'tt:'+s)h=(h*33^c.charCodeAt(0))>>>0;return'f'+h}}
+const norm=c=>/@/.test(c)?c.trim().toLowerCase():c.replace(/[\s()-]/g,'');
+
+/* ---------- accounts ---------- */
+if(db.users.echo){delete db.users.echo;Object.values(db.users).forEach(u=>u.friends=(u.friends||[]).filter(x=>x!='echo'));
+ Object.values(db.chats).forEach(c=>{if(!c.members.includes('echo'))return;delete db.chats[c.id];const m=c.members.find(x=>x!='echo');if(m){c.id='echo_'+m;c.type='local';c.members=[m];db.chats[c.id]=c}});save()}
+db.reqs=db.reqs||[];
+function authMode(m){mode=m;document.querySelectorAll('.seg [data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==m));
+ $('#lN').hidden=m=='in';$('#lC').textContent=m=='in'?'Username, email or phone':'Email or phone number';
+ $('#go').textContent=m=='in'?'Sign in':'Create account';$('#fp').autocomplete=m=='in'?'current-password':'new-password';$('#err').textContent=''}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>authMode(b.dataset.m));
+$('#af').onsubmit=async e=>{e.preventDefault();const err=m=>$('#err').textContent=m,pw=$('#fp').value,c=$('#fc').value.trim();
+ if(mode=='up'){const name=$('#fn').value.trim();
+  if(!/^[\w.-]{3,20}$/.test(name))return err('Username must be 3–20 letters, numbers, dots, dashes or underscores.');
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)&&!/^\+?[\d\s()-]{7,16}$/.test(c))return err('Enter a valid email address or phone number.');
+  if(pw.length<6)return err('Password needs at least 6 characters.');
+  const key=norm(c);
+  for(const u of Object.values(db.users)){if(u.name.toLowerCase()==name.toLowerCase())return err('That username is taken.');if(u.contact==key)return err('That email or phone number is already registered.')}
+  const u={id:rid(),name,contact:key,pw:await hash(pw),friends:[],tok:rid()+rid()};
+  db.users[u.id]=u;db.chats['echo_'+u.id]={id:'echo_'+u.id,type:'local',members:[u.id],msgs:[{u:'echo',t:'Welcome to Colloquium! Send me anything and I will echo it back.',ts:Date.now()}]};save();login(u)}
+ else{const k=c.toLowerCase(),n=norm(c),u=Object.values(db.users).find(u=>u.pw&&(u.name.toLowerCase()==k||u.contact==n));
+  if(!u||u.pw!=await hash(pw))return err('Username, email, phone or password is incorrect.');login(u)}};
+function login(u){me=u.id;$('#fp').value='';
+ if($('#fr').checked){LS.set('tt_me',u.id);const s=LS.get('tt_saved',[]).filter(x=>x.id!=u.id);s.unshift({id:u.id,name:u.name,tok:u.tok});LS.set('tt_saved',s)}
+ else sessionStorage.setItem('tt_me',u.id);
+ $('#auth').hidden=true;$('#app').hidden=false;$('#meav').innerHTML=av(u.name);$('#mename').textContent=u.name;
+ const p=sessionStorage.getItem('tt_pending');if(p){sessionStorage.removeItem('tt_pending');request(p)}
+ draw()}
+function logout(){me=cur=null;localStorage.removeItem('tt_me');sessionStorage.removeItem('tt_me');$('#app').hidden=true;$('#app').classList.remove('open');showAuth()}
+function showAuth(){const s=LS.get('tt_saved',[]).filter(x=>db.users[x.id]);
+ $('#saved').innerHTML=s.map(x=>`<div class="chip">${av(x.name)}<button type="button" class="tx" data-cont="${x.id}"><b>Continue as ${esc(x.name)}</b></button><button type="button" class="x" data-forget="${x.id}" aria-label="Forget ${esc(x.name)}">✕</button></div>`).join('');
+ $('#auth').hidden=false}
+$('#saved').onclick=e=>{const c=e.target.closest('[data-cont],[data-forget]');if(!c)return;
+ if(c.dataset.forget){LS.set('tt_saved',LS.get('tt_saved',[]).filter(x=>x.id!=c.dataset.forget));showAuth()}
+ else{const s=LS.get('tt_saved',[]).find(x=>x.id==c.dataset.cont),u=db.users[s.id];if(u&&u.tok==s.tok){$('#fr').checked=true;login(u)}else toast('Saved login expired. Please sign in again.')}};
+$('#out').onclick=()=>{$('#dSet').close();logout()};
+
+/* ---------- friends ---------- */
+const reqs=()=>db.reqs||(db.reqs=[]),find=(u,k)=>(u.disc||{name:1,email:0,phone:0})[k];
+function request(id){const u=Object.hasOwn(db.users,id)&&db.users[id];if(!u||!u.pw||id==me)return toast('That friend link or code is not valid.');
+ if(ME().friends.includes(id))return toast(`Already friends with ${u.name}.`);
+ if(reqs().some(x=>x.from==id&&x.to==me))return accept(id);
+ if(reqs().some(x=>x.from==me&&x.to==id))return toast('Request already sent.');
+ reqs().push({from:me,to:id,ts:Date.now()});save();draw();toast(`Request sent to ${u.name}.`)}
+function accept(id){db.reqs=reqs().filter(x=>!(x.from==id&&x.to==me)&&!(x.from==me&&x.to==id));const a=ME(),b=U(id);
+ if(!a.friends.includes(id))a.friends.push(id);if(!b.friends.includes(me))b.friends.push(me);dm(me,id);save();draw();toast(`You and ${b.name} are now friends.`)}
+function decline(id){db.reqs=reqs().filter(x=>!(x.from==id&&x.to==me));save();draw()}
+function parse(s){s=s.trim();const m=s.match(/add=([\w]+)/),id=m?m[1]:s;if(Object.hasOwn(db.users,id))return id;const k=s.toLowerCase(),n=norm(s);
+ const u=Object.values(db.users).find(u=>u.pw&&((u.name.toLowerCase()==k&&find(u,'name'))||(u.contact==n&&find(u,/@/.test(u.contact)?'email':'phone'))));return u?u.id:null}
+function qr(t){try{const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let p='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c+2} ${r+2}h1v1h-1z`;
+ return`<svg viewBox="0 0 ${n+4} ${n+4}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${p}"/></svg>`}catch{return'<p style="color:#333;font-size:13px">QR needs an internet connection to load. Copy the link instead.</p>'}}
+$('#bLink').onclick=()=>{const l=location.href.split('#')[0]+'#add='+me;$('#lk').value=l;$('#code').textContent=me;$('#qr').innerHTML=qr(l);$('#dLink').showModal()};
+$('#cp').onclick=()=>{$('#lk').select();(navigator.clipboard?navigator.clipboard.writeText($('#lk').value):Promise.reject()).then(()=>toast('Link copied.'),()=>{document.execCommand('copy');toast('Link copied.')})};
+$('#adGo').onclick=()=>{const id=parse($('#ad').value);if(!id)return toast('No user found, or they have not made themselves findable.');request(id);$('#ad').value=''};
+
+/* ---------- list + search ---------- */
+function draw(){list();if(cur&&db.chats[cur])msgs()}
+function list(){const q=$('#q').value.trim().toLowerCase(),f=ME().friends,pv=LS.get('tt_prev',true);let h='';
+ document.querySelector('[data-t=people]').textContent=f.length?'Connections':'Connections 🔒';
+ const inc=reqs().filter(r=>r.to==me),out=reqs().filter(r=>r.from==me);
+ $('#reqs').innerHTML=inc.map(r=>`<div class="it">${av(U(r.from).name)}<span class="tx"><b>${esc(U(r.from).name)}</b><small>Friend request</small></span><button class="ghost" data-acc="${r.from}">Accept</button><button class="ghost" data-dec="${r.from}">Decline</button></div>`).join('')+(out.length?`<p class="sec">Waiting on ${out.map(r=>esc(U(r.to).name)).join(', ')}</p>`:'');
+ if(tab=='chats'){
+  const pre=c=>{const l=last(c);return locked(c)?'Password required':!l?'No messages yet':!pv?'':l.s?l.t:(l.u==me?'You: ':c.type=='group'?U(l.u).name+': ':'')+l.t};
+  const cs=Object.values(db.chats).filter(c=>c.members.includes(me)&&(c.type!='dm'||f.includes(other(c)))&&(!q||cname(c).toLowerCase().includes(q))).sort((a,b)=>((last(b)||{}).ts||0)-((last(a)||{}).ts||0));
+  h=cs.map(c=>`<button class="it${c.id==cur?' on':''}" data-o="${c.id}">${av(cname(c))}<span class="tx"><b>${esc(cname(c))}${c.type=='group'?'<i>group</i>':''}</b><small>${esc(pre(c))}</small></span></button>`).join('')||`<p class="hint">${q?'No chats match your search.':'No chats yet. Add a friend or create a group.'}</p>`}
+ else{
+  const row=u=>`<div class="it" data-dm="${u.id}">${av(u.name)}<span class="tx"><b>${esc(u.name)}</b><small>Tap to message</small></span><button class="ghost" data-rm="${u.id}">Remove</button></div>`;
+  if(q){h=f.map(U).filter(u=>u.name.toLowerCase().includes(q)).map(row).join('');
+   const o=Object.values(db.users).filter(u=>u.pw&&u.id!=me&&!f.includes(u.id)&&find(u,'name')&&u.name.toLowerCase().includes(q));
+   if(q.length>1&&o.length)h+=`<div class="sec">People on Colloquium</div>`+o.map(u=>`<div class="it">${av(u.name)}<span class="tx"><b>${esc(u.name)}</b></span><button class="ghost" data-req="${u.id}">Request</button></div>`).join('');
+   h=h||'<p class="hint">No matches.</p>'}
+  else if(!f.length)h='<div class="hint"><b>Connections are locked</b><br>Gain your first friend to grow your tree. Share your link or QR code, or accept a request.<br><br><button class="pri" data-link>Add friends</button></div>';
+  else h=tree()+'<p class="hint" style="padding:4px 8px 12px">Solid branches are friends. Dashed branches are pending requests. Tap a faded node to send a request.</p>'+f.map(U).map(row).join('')}
+ $('#list').innerHTML=h}
+function tree(){const f=ME().friends.map(U).filter(u=>u.pw),n=f.length,cx=320,cy=500,R1=190,R2=125,mine=ME().friends,out=reqs().filter(r=>r.from==me).map(r=>r.to);
+ const pos=(x,y,a,r)=>[x+r*Math.cos(a),y-r*Math.sin(a)],nm=s=>esc(s.length>10?s.slice(0,9)+'…':s),P={},done=new Set();let e='',nd='';
+ f.forEach((u,i)=>{const a=Math.PI*(.12+.76*(i+.5)/n);P[u.id]={a,p:pos(cx,cy,a,R1)}});
+ f.forEach(u=>{const{a,p}=P[u.id],ot=(u.friends||[]).filter(g=>g!=me&&db.users[g]&&db.users[g].pw),lv=ot.filter(g=>!mine.includes(g)).slice(0,6),span=Math.min(1,.9*.76*Math.PI/n);
+  e+=`<path class="e1" d="M${cx} ${cy}Q${cx+(p[0]-cx)*.15} ${cy+(p[1]-cy)*.65} ${p[0]} ${p[1]}"/>`;
+  ot.filter(g=>P[g]).forEach(g=>{const k=[u.id,g].sort().join();if(done.has(k))return;done.add(k);e+=`<path class="e2 dot" d="M${p[0]} ${p[1]}L${P[g].p[0]} ${P[g].p[1]}"/>`});
+  lv.forEach((g,j)=>{const q=pos(p[0],p[1],a+span*((j+.5)/lv.length-.5),R2),w=out.includes(g);
+   e+=`<path class="e2" d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}"/>`+(w?`<path class="e3" d="M${cx} ${cy}L${q[0]} ${q[1]}"/>`:'');
+   nd+=`<g class="nd leaf" data-req="${g}"><title>${w?'Request pending':'Send a friend request'}</title><circle cx="${q[0]}" cy="${q[1]}" r="11"/><text x="${q[0]}" y="${q[1]-18}">${nm(U(g).name)}</text></g>`});
+  nd+=`<g class="nd" data-dm="${u.id}"><circle cx="${p[0]}" cy="${p[1]}" r="15"/><text x="${p[0]}" y="${p[1]-22}">${nm(u.name)}</text></g>`});
+ return`<svg class="tree" viewBox="0 0 640 540" role="img" aria-label="Your connections tree">${e}${nd}<g class="root"><circle cx="${cx}" cy="${cy}" r="26"/><text x="${cx}" y="${cy+7}">You</text></g></svg>`}
+$('#q').oninput=list;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x==b));$('#bGrp').hidden=tab!='chats';list()});
+$('#list').onclick=e=>{const t=e.target.closest('[data-o],[data-dm],[data-req],[data-rm],[data-link]');if(!t)return;const d=t.dataset;
+ if(d.o)openChat(d.o);else if(d.req)request(d.req);else if('link' in d)$('#bLink').click();
+ else if(d.rm){if(confirm(`Remove ${U(d.rm).name} from your friends?`)){const a=ME(),b=U(d.rm);a.friends=a.friends.filter(x=>x!=b.id);b.friends=(b.friends||[]).filter(x=>x!=me);if(cur==dm(me,b.id).id)closeChat();save();draw()}}
+ else{const c=dm(me,d.dm);save();openChat(c.id)}};
+$('#reqs').onclick=e=>{const t=e.target.closest('[data-acc],[data-dec]');if(!t)return;t.dataset.acc?accept(t.dataset.acc):decline(t.dataset.dec)};
+
+/* ---------- chat ---------- */
+function openChat(id){const c=db.chats[id];if(!c)return;if(locked(c))return askPw(id);cur=id;const g=c.type=='group';
+ $('#empty').hidden=true;$('#chat').hidden=false;$('#app').classList.add('open');
+ $('#hav').innerHTML=av(cname(c));$('#hn').textContent=cname(c);
+ $('#hs').textContent=g?c.members.map(m=>U(m).name).join(', '):c.type=='local'?'On-device assistant':'Direct message';
+ $('#bDel').hidden=c.type=='local';$('#bDel').textContent=g?(c.owner==me?'Delete group':'Leave group'):'Remove connection';
+ $('#msgs').dataset.k='';msgs();list();$('#msg').focus()}
+function closeChat(){cur=null;$('#chat').hidden=true;$('#empty').hidden=false;$('#app').classList.remove('open')}
+$('#back').onclick=()=>{closeChat();list()};
+function msgs(){const c=db.chats[cur],b=$('#msgs'),near=b.scrollHeight-b.scrollTop-b.clientHeight<90;let p=null;
+ b.innerHTML=c.msgs.map(m=>{if(m.s)return`<p class="hint">${esc(m.t)}</p>`;const mine=m.u==me,w=c.type=='group'&&!mine&&p!=m.u?`<span class="who">${esc(U(m.u).name)}</span>`:'';p=m.u;return`<div class="m${mine?' me':''}">${w}<div class="b">${esc(m.t)}<time>${tm(m.ts)}</time></div></div>`}).join('')||'<p class="hint">No messages yet. Say hello.</p>';
+ if(near||b.dataset.k!=cur)b.scrollTop=b.scrollHeight;b.dataset.k=cur}
+function send(){const i=$('#msg'),t=i.value.trim();if(!t||!cur)return;const id=cur,c=db.chats[id];c.msgs.push({u:me,t,ts:Date.now()});save();i.value='';i.style.height='';draw();
+ if(c.type=='local')setTimeout(()=>{const x=db.chats[id];if(x){x.msgs.push({u:'echo',t:'You said: '+t,ts:Date.now()});save();draw()}},700)}
+$('#bSend').onclick=send;
+$('#msg').onkeydown=e=>{if(e.key=='Enter'&&!e.shiftKey){e.preventDefault();send()}};
+$('#msg').oninput=e=>{e.target.style.height='auto';e.target.style.height=Math.min(e.target.scrollHeight,120)+'px'};
+$('#bDel').onclick=()=>{const c=db.chats[cur];
+ if(c.type=='dm'){if(!confirm(`Remove ${cname(c)} from your connections?`))return;const b=U(other(c));ME().friends=ME().friends.filter(x=>x!=b.id);b.friends=(b.friends||[]).filter(x=>x!=me)}
+ else if(c.owner==me){if(!confirm(`Delete "${c.name}" for everyone? This cannot be undone.`))return;delete db.chats[c.id]}
+ else{if(!confirm(`Leave "${c.name}"?`))return;c.members=c.members.filter(x=>x!=me);c.msgs.push({s:1,t:`${ME().name} left the group.`,ts:Date.now()})}
+ save();closeChat();draw();toast('Done.')};
+
+/* ---------- groups ---------- */
+const unl=()=>new Set(JSON.parse(sessionStorage.getItem('tt_u'+me)||'[]')),locked=c=>c.type=='group'&&!unl().has(c.id);
+const unlock=id=>sessionStorage.setItem('tt_u'+me,JSON.stringify([...unl().add(id)]));
+let pwFor=null;
+function askPw(id){pwFor=id;const c=db.chats[id];$('#pwT').textContent=c.name;
+ $('#pwH').textContent=c.pw?'Enter the group password to join.':c.owner==me?'This group has no password yet. Set one to continue.':'The owner needs to set a password for this group first.';
+ $('#pwI').value='';$('#pwE').textContent='';$('#dPw').showModal();$('#pwI').focus()}
+$('#pwI').onkeydown=e=>{if(e.key=='Enter')$('#pwGo').click()};
+$('#pwGo').onclick=async()=>{const c=db.chats[pwFor],v=$('#pwI').value;if(!c)return;const h=await hash(c.id+v);
+ if(c.pw){if(h!=c.pw)return $('#pwE').textContent='Wrong password.'}
+ else if(c.owner==me&&v.length>=4){c.pw=h;save()}else return $('#pwE').textContent=c.owner==me?'Use at least 4 characters.':'Ask the owner to set a password.';
+ unlock(c.id);$('#dPw').close();openChat(c.id)};
+$('#bGrp').onclick=()=>{const f=ME().friends.map(U);$('#gn').value=$('#gpw').value='';$('#gerr').textContent='';
+ $('#gp').innerHTML=f.map(u=>`<label><input type="checkbox" value="${u.id}">${av(u.name)}${esc(u.name)}</label>`).join('')||'<p class="muted">Add a friend first to invite them.</p>';$('#dGrp').showModal()};
+$('#gGo').onclick=async()=>{const n=$('#gn').value.trim(),pw=$('#gpw').value,m=[...document.querySelectorAll('#gp input:checked')].map(x=>x.value);
+ if(!n)return $('#gerr').textContent='Give your group a name.';
+ if(pw.length<4)return $('#gerr').textContent='Set a password of at least 4 characters.';
+ const id='g_'+rid();db.chats[id]={id,type:'group',name:n,owner:me,pw:await hash(id+pw),members:[me,...m],msgs:[{s:1,t:`${ME().name} created "${n}".`,ts:Date.now()}]};
+ save();unlock(id);$('#dGrp').close();tab='chats';document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t=='chats'));$('#bGrp').hidden=false;openChat(id)};
+
+/* ---------- themes ---------- */
+const TH=[['mono','Mono','#dcdcdc','#111'],['light','Light','#eef2fa','#3b6cff'],['purple','Purple','#130d22','#a67cff'],['jet','Jet','#000','#e8e8e8'],['custom','Custom','','']];
+const lum=h=>{const n=parseInt(h.slice(1),16),f=v=>(v/=255)<=.04?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+function theme(t){const r=document.documentElement;r.dataset.theme=t;LS.set('tt_theme',t);
+ ['--bg','--accent','--text','--accent-text'].forEach(p=>r.style.removeProperty(p));
+ const c=LS.get('tt_custom',{bg:'#10272a',ac:'#3ddc97'});$('#cb').value=c.bg;$('#ca').value=c.ac;
+ if(t=='custom'){r.style.setProperty('--bg',c.bg);r.style.setProperty('--accent',c.ac);r.style.setProperty('--text',lum(c.bg)>.4?'#111':'#f5f5f5');r.style.setProperty('--accent-text',lum(c.ac)>.4?'#111':'#fff')}
+ $('#pk').hidden=t!='custom';document.querySelectorAll('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.th==t))}
+$('#sw').innerHTML=TH.map(([k,n,a,b])=>`<button data-th="${k}"><span style="background:${k=='custom'?'conic-gradient(#f55,#fd5,#5d8,#5af,#a5f,#f55)':`linear-gradient(135deg,${a} 55%,${b} 55%)`}"></span>${n}</button>`).join('');
+$('#sw').onclick=e=>{const b=e.target.closest('[data-th]');if(b)theme(b.dataset.th)};
+$('#pk').oninput=()=>{LS.set('tt_custom',{bg:$('#cb').value,ac:$('#ca').value});theme('custom')};
+$('#bSet').onclick=()=>{const u=ME(),d=u.disc||{name:1,email:0,phone:0},em=/@/.test(u.contact);
+ $('#sN').checked=LS.get('tt_notif',false);$('#sP').checked=LS.get('tt_prev',true);
+ $('#dU').checked=!!d.name;$('#dE').checked=!!d.email;$('#dP').checked=!!d.phone;$('#dE').disabled=!em;$('#dP').disabled=em;$('#dSet').showModal()};
+['dU','dE','dP'].forEach(i=>$('#'+i).onchange=()=>{ME().disc={name:$('#dU').checked,email:$('#dE').checked,phone:$('#dP').checked};save()});
+$('#sP').onchange=e=>{LS.set('tt_prev',e.target.checked);list()};
+$('#sN').onchange=async e=>{if(!e.target.checked)return LS.set('tt_notif',false);
+ const p='Notification' in window?await Notification.requestPermission():'denied';
+ if(p=='granted'){LS.set('tt_notif',true);toast('Notifications are on.')}else{e.target.checked=false;toast('Allow notifications in your browser to turn this on.')}};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+/* ---------- live sync across tabs ---------- */
+addEventListener('storage',e=>{if(e.key!='tt_db'||!me)return;const old=db;db=LS.get('tt_db',db);if(!db.users[me])return logout();
+ const ok=document.hidden&&LS.get('tt_notif',false)&&'Notification' in window&&Notification.permission=='granted',nt=(t,b)=>ok&&new Notification(t,{body:b});
+ reqs().filter(r=>r.to==me&&!(old.reqs||[]).some(o=>o.from==r.from&&o.to==me)).forEach(r=>nt('Friend request',`${U(r.from).name} wants to connect`));
+ Object.values(db.chats).filter(c=>c.members.includes(me)).forEach(c=>{const l=last(c);if(l&&!l.s&&l.u!=me&&c.msgs.length>((old.chats[c.id]||{}).msgs||[]).length)nt(cname(c),locked(c)?'New message':l.t)});
+ const c=cur&&db.chats[cur];
+ if(cur&&(!c||!c.members.includes(me)||(c.type=='dm'&&!ME().friends.includes(other(c))))){closeChat();toast('That chat is no longer available.')}
+ draw()});
+
+/* ---------- boot ---------- */
+theme(LS.get('tt_theme','purple'));
+const h=location.hash.match(/add=(\w+)/);if(h){sessionStorage.setItem('tt_pending',h[1]);history.replaceState(null,'',location.pathname+location.search)}
+const sid=LS.get('tt_me',null)||sessionStorage.getItem('tt_me');
+if(sid&&db.users[sid])login(db.users[sid]);else showAuth();
+</script>
+</body>
+</html>
